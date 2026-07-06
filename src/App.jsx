@@ -74,6 +74,7 @@ function Auth(){
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [verificationOpen, setVerificationOpen] = useState(false);
 
   async function submit(e){
     e.preventDefault();
@@ -95,7 +96,8 @@ function Auth(){
     }
 
     if(mode === 'signup'){
-      setNotice('Account created. Check your email if confirmation is enabled, then log in.');
+      setNotice('');
+      setVerificationOpen(true);
     }
   }
 
@@ -115,11 +117,30 @@ function Auth(){
 
         <button className="btn btn-primary full" disabled={busy}>{mode === 'login' ? 'Log In' : 'Create Account'}</button>
         {notice && <div className={`notice show ${error ? 'error' : ''}`}>{notice}</div>}
+        {verificationOpen && (
+          <div className="auth-modal-backdrop" role="presentation">
+            <motion.div
+              aria-labelledby="verification-title"
+              aria-modal="true"
+              className="auth-modal"
+              initial={{ opacity:0, scale:.96, y:12 }}
+              animate={{ opacity:1, scale:1, y:0 }}
+              role="dialog"
+            >
+              <div className="kicker">Email Verification</div>
+              <h2 id="verification-title">Check Your Email</h2>
+              <p>Account created. Supabase Auth is sending your verification email. Open that email, verify your account, then return here and log in.</p>
+              <p className="modal-note">If you do not see it soon, check spam or promotions for a message from Supabase.</p>
+              <button className="btn btn-primary full" type="button" onClick={() => setVerificationOpen(false)}>Got It</button>
+            </motion.div>
+          </div>
+        )}
 
         <button className="text-link" type="button" onClick={() => {
           setMode(mode === 'login' ? 'signup' : 'login');
           setNotice('');
           setError(false);
+          setVerificationOpen(false);
         }}>
           {mode === 'login' ? 'Need a sales account?' : 'Already have an account?'}
         </button>
