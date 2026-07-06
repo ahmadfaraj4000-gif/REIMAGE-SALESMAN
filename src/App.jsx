@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import './styles.css';
 import { missingEnv, supabase } from './supabaseClient';
-import { PASSING_SCORE, onboardingSections, resourceFiles, statusSteps, testQuestions } from './trainingData';
+import { EXAM_DURATION_MINUTES, PASSING_BONUS, PASSING_SCORE, onboardingSections, requiredStudyItems, resourceTasks, statusSteps, testQuestions } from './trainingData';
 
 const blankApplication = {
   full_name: '',
@@ -23,6 +23,16 @@ function clean(value){ return String(value || '').trim(); }
 function money(value){ return Number(value || 0).toLocaleString('en-US', { style:'currency', currency:'USD' }); }
 function label(value){ return String(value || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
 function todayIso(){ return new Date().toISOString().slice(0, 10); }
+function nowIso(){ return new Date().toISOString(); }
+function isAttemptLocked(attempt){ return ['in_progress','submitted','timed_out'].includes(attempt?.status); }
+function formatRemaining(ms){
+  const safeMs = Math.max(0, ms || 0);
+  const totalSeconds = Math.floor(safeMs / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+}
 
 function App(){
   const [session, setSession] = useState(null);
@@ -154,6 +164,7 @@ function Portal({ session }){
   const [profile, setProfile] = useState(null);
   const [progress, setProgress] = useState([]);
   const [attempts, setAttempts] = useState([]);
+  const [examAttempts, setExamAttempts] = useState([]);
   const [leads, setLeads] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [qrRequests, setQrRequests] = useState([]);
@@ -165,8 +176,11 @@ function Portal({ session }){
 
   const status = application?.status || profile?.status || 'applicant';
   const completed = progress.filter(p => p.completed).map(p => p.section_id);
-  const onboardingDone = onboardingSections.every(section => completed.includes(section.id));
-  const lastAttempt = attempts[0] || null;
+  const onboardingDone = requiredStudyItems.every(item => completed.includes(item.id));
+  const lastAttempt = examAttempts[0] || attempts[0] || null;
+  const activeAttempt = examAttempts.find(attempt => attempt.status === 'in_progress') || null;
+  const examLocked = isAttemptLocked(lastAttempt) && !lastAttempt?.passed;
+  const studyLocked = isAttemptLocked(lastAttempt);
   const dashboardUnlocked = status === 'active_salesman' || Boolean(lastAttempt?.passed);
 
   async function load(){
@@ -174,7 +188,7 @@ function Portal({ session }){
     setNotice('');
 
     const email = clean(session.user.email);
-    const [{ data: appData }, { data: profileData }, { data: progressData }, { data: testData }] = await Promise.all([
+    const [{ data: appData }, { data: profileData }, { data: progressData }, { data: testData }, { data: examData }] = await Promise.all([
       supabase
         .from('sales_applications')
         .select('*')
@@ -184,7 +198,8 @@ function Portal({ session }){
         .maybeSingle(),
       supabase.from('salesman_profiles').select('*').eq('user_id', session.user.id).maybeSingle(),
       supabase.from('onboarding_progress').select('*').eq('user_id', session.user.id),
-      supabase.from('sales_tests').select('*').eq('user_id', session.user.id).order('submitted_at', { ascending:false })
+      supabase.from('sales_tests').select('*').eq('user_id', session.user.id).order('submitted_at', { ascending:false }),
+      supabase.from('sales_exam_attempts').select('*').eq('user_id', session.user.id).order('started_at', { ascending:false })
     ]);
 
     let linkedApplication = appData || null;
@@ -223,6 +238,7 @@ function Portal({ session }){
     setProfile(linkedProfile || null);
     setProgress(progressData || []);
     setAttempts(testData || []);
+    setExamAttempts(examData || []);
 
     if(linkedProfile?.id){
       await loadDashboardData(linkedProfile.id);
@@ -288,24 +304,111 @@ function Portal({ session }){
   }
 
   async function markSection(sectionId){
-    await supabase.from('onboarding_progress').upsert({
+    if(studyLocked){
+      setNotice('Study notes and resources are locked once the exam starts.');
+      return;
+    }
+
+    const completedRow = {
       user_id: session.user.id,
       section_id: sectionId,
       completed: true,
       completed_at: new Date().toISOString()
-    }, { onConflict: 'user_id,section_id' });
+    };
+
+    setProgress(current => {
+      const withoutExisting = current.filter(item => item.section_id !== sectionId);
+      return [...withoutExisting, completedRow];
+    });
+
+    const { error } = await supabase.from('onboarding_progress').upsert(completedRow, { onConflict: 'user_id,section_id' });
+    if(error){
+      setNotice(error.message);
+      setProgress(current => current.filter(item => item.section_id !== sectionId));
+      return;
+    }
 
     if(application && status === 'accepted'){
       await supabase.from('sales_applications').update({ status:'onboarding' }).eq('id', application.id);
     }
+  }
 
+  async function startExam(){
+    if(!onboardingDone){
+      setNotice('Complete every study note and resource before starting the exam.');
+      return;
+    }
+    if(examLocked){
+      setNotice('This exam attempt is locked. Admin must reinstate the exam before another attempt.');
+      return;
+    }
+    if(activeAttempt){
+      setView('test');
+      return;
+    }
+
+    const startedAt = new Date();
+    const expiresAt = new Date(startedAt.getTime() + EXAM_DURATION_MINUTES * 60 * 1000);
+    const { data, error } = await supabase
+      .from('sales_exam_attempts')
+      .insert({
+        user_id: session.user.id,
+        status: 'in_progress',
+        started_at: startedAt.toISOString(),
+        expires_at: expiresAt.toISOString()
+      })
+      .select()
+      .single();
+
+    if(error){
+      setNotice(error.message);
+      return;
+    }
+
+    setExamAttempts(current => [data, ...current]);
+    setView('test');
+  }
+
+  async function expireExam(attempt){
+    if(!attempt || attempt.status !== 'in_progress') return;
+
+    await supabase
+      .from('sales_exam_attempts')
+      .update({ status:'timed_out', locked_reason:'timer_expired', submitted_at:nowIso() })
+      .eq('id', attempt.id);
+
+    if(application){
+      await supabase.from('sales_applications').update({ status:'testing' }).eq('id', application.id);
+    }
+    if(profile){
+      await supabase.from('salesman_profiles').update({ status:'testing' }).eq('id', profile.id);
+    }
+
+    setNotice('Time expired. The exam is locked and admin must reinstate it before another attempt.');
     await load();
   }
 
-  async function submitTest(answers){
+  async function submitTest(answers, attempt){
+    if(!attempt || attempt.status !== 'in_progress'){
+      setNotice('Start the timed exam before submitting answers.');
+      return;
+    }
+    if(new Date(attempt.expires_at).getTime() <= Date.now()){
+      await expireExam(attempt);
+      return;
+    }
+
     const correct = testQuestions.filter(q => answers[q.id] === q.answer).length;
     const score = Math.round((correct / testQuestions.length) * 100);
     const passed = score >= PASSING_SCORE;
+
+    await supabase.from('sales_exam_attempts').update({
+      answers,
+      score,
+      passed,
+      status: 'submitted',
+      submitted_at: nowIso()
+    }).eq('id', attempt.id);
 
     await supabase.from('sales_tests').insert({
       user_id: session.user.id,
@@ -322,7 +425,7 @@ function Portal({ session }){
       await supabase.from('salesman_profiles').update({ status: passed ? 'active_salesman' : 'testing' }).eq('id', profile.id);
     }
 
-    setNotice(passed ? `Passed with ${score}%. Dashboard unlocked.` : `Score: ${score}%. Passing score is ${PASSING_SCORE}%.`);
+    setNotice(passed ? `Passed with ${score}%. Dashboard unlocked. You earned the $${PASSING_BONUS} passing bonus.` : `Score: ${score}%. Passing score is ${PASSING_SCORE}%. Admin must reinstate the exam before another attempt.`);
     await load();
     setView(passed ? 'dashboard' : 'test');
   }
@@ -355,18 +458,18 @@ function Portal({ session }){
 
         <nav className="tabs">
           <button className={`tab ${view === 'status' ? 'active' : ''}`} onClick={() => setView('status')}>Status</button>
-          <button className={`tab ${view === 'onboarding' ? 'active' : ''}`} disabled={!['accepted','onboarding','testing','active_salesman'].includes(status)} onClick={() => setView('onboarding')}>Onboarding</button>
+          <button className={`tab ${view === 'onboarding' ? 'active' : ''}`} disabled={!['accepted','onboarding','testing','active_salesman'].includes(status) || studyLocked} onClick={() => setView('onboarding')}>Study Notes</button>
+          <button className={`tab ${view === 'resources' ? 'active' : ''}`} disabled={studyLocked} onClick={() => setView('resources')}>Resources</button>
           <button className={`tab ${view === 'test' ? 'active' : ''}`} disabled={!onboardingDone} onClick={() => setView('test')}>Exam</button>
           <button className={`tab ${view === 'dashboard' ? 'active' : ''}`} disabled={!dashboardUnlocked} onClick={() => setView('dashboard')}>Dashboard</button>
-          <button className={`tab ${view === 'resources' ? 'active' : ''}`} onClick={() => setView('resources')}>Resources</button>
         </nav>
 
         <AnimatePresence mode="wait">
           {view === 'status' && <StatusView key="status" application={application} status={status} />}
-          {view === 'onboarding' && <Onboarding key="onboarding" completed={completed} markSection={markSection} />}
-          {view === 'test' && <Test key="test" onboardingDone={onboardingDone} submitTest={submitTest} lastAttempt={lastAttempt} />}
+          {view === 'onboarding' && <Onboarding key="onboarding" completed={completed} markSection={markSection} locked={studyLocked} />}
+          {view === 'resources' && <Resources key="resources" completed={completed} markSection={markSection} locked={studyLocked} />}
+          {view === 'test' && <Test key="test" onboardingDone={onboardingDone} startExam={startExam} activeAttempt={activeAttempt} lastAttempt={lastAttempt} submitTest={submitTest} expireExam={expireExam} />}
           {view === 'dashboard' && <Dashboard key="dashboard" profile={profile} leads={leads} tasks={tasks} qrRequests={qrRequests} invoiceRequests={invoiceRequests} commissions={commissions} reload={load} />}
-          {view === 'resources' && <Resources key="resources" />}
         </AnimatePresence>
       </main>
     </div>
@@ -442,12 +545,12 @@ function StatusHero({ application, onboardingDone, lastAttempt, dashboardUnlocke
       <div>
         <div className="kicker">Current Stage</div>
         <h1>{dashboardUnlocked ? 'Dashboard Unlocked' : label(application.status)}</h1>
-        <p className="muted">Dashboard access stays locked until admin accepts the application, onboarding is complete, and the exam score is at least {PASSING_SCORE}%.</p>
+        <p className="muted">Dashboard access stays locked until admin accepts the application, all study notes and resources are complete, and the exam score is at least {PASSING_SCORE}%. Passing earns a ${PASSING_BONUS} bonus.</p>
       </div>
       <div className="hero-stats">
         <strong>{application.status === 'active_salesman' ? 'Active' : application.status === 'rejected' ? 'Rejected' : 'In Flow'}</strong>
-        <span>Onboarding: {onboardingDone ? 'Complete' : 'Locked/In Progress'}</span>
-        <span>Exam: {lastAttempt ? `${lastAttempt.score}%` : 'Not taken'}</span>
+        <span>Study: {onboardingDone ? 'Complete' : 'Locked/In Progress'}</span>
+        <span>Exam: {lastAttempt?.score ? `${lastAttempt.score}%` : label(lastAttempt?.status || 'not_taken')}</span>
       </div>
     </section>
   );
@@ -490,17 +593,18 @@ function Info({ label, value }){
   return <div className="info-box"><span>{label}</span><strong>{value || '—'}</strong></div>;
 }
 
-function Onboarding({ completed, markSection }){
-  const completeCount = completed.length;
+function Onboarding({ completed, markSection, locked }){
+  const completeCount = onboardingSections.filter(section => completed.includes(section.id)).length;
   return (
     <motion.section className="panel" initial={{ opacity:0 }} animate={{ opacity:1 }}>
       <div className="panel-head">
         <div>
           <div className="kicker">Guided Rulebook</div>
-          <h2>Onboarding Study Guide</h2>
+          <h2>Study Notes</h2>
         </div>
         <div className="progress-pill">{completeCount}/{onboardingSections.length} complete</div>
       </div>
+      {locked && <div className="notice show">Study notes are locked because the exam attempt has started.</div>}
       <div className="progress-bar"><motion.span initial={{ width:0 }} animate={{ width:`${(completeCount / onboardingSections.length) * 100}%` }} /></div>
       <div className="resource-grid">
         {onboardingSections.map(section => {
@@ -510,7 +614,7 @@ function Onboarding({ completed, markSection }){
               <span>{done ? 'Complete' : 'Required'}</span>
               <h3>{section.title}</h3>
               <p>{section.body}</p>
-              <button className="btn btn-primary" disabled={done} onClick={() => markSection(section.id)}>{done ? 'Completed' : 'Mark Complete'}</button>
+              <button className="btn btn-primary" type="button" disabled={done || locked} onClick={() => markSection(section.id)}>{done ? 'Completed' : 'Mark Complete'}</button>
             </motion.article>
           );
         })}
@@ -519,22 +623,63 @@ function Onboarding({ completed, markSection }){
   );
 }
 
-function Test({ onboardingDone, submitTest, lastAttempt }){
+function Test({ onboardingDone, startExam, activeAttempt, lastAttempt, submitTest, expireExam }){
   const [answers, setAnswers] = useState({});
+  const [remainingMs, setRemainingMs] = useState(activeAttempt ? new Date(activeAttempt.expires_at).getTime() - Date.now() : 0);
+
+  useEffect(() => {
+    if(!activeAttempt) return undefined;
+
+    const tick = () => {
+      const nextRemaining = new Date(activeAttempt.expires_at).getTime() - Date.now();
+      setRemainingMs(nextRemaining);
+      if(nextRemaining <= 0){
+        expireExam(activeAttempt);
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [activeAttempt?.id]);
 
   if(!onboardingDone){
-    return <div className="panel locked"><h2>Exam Locked</h2><p className="muted">Complete every onboarding section before taking the final exam.</p></div>;
+    return <div className="panel locked"><h2>Exam Locked</h2><p className="muted">Complete every study note and every resource before taking the final exam.</p></div>;
+  }
+
+  if(!activeAttempt){
+    const isLocked = isAttemptLocked(lastAttempt) && !lastAttempt?.passed;
+    return (
+      <motion.section className="panel" initial={{ opacity:0 }} animate={{ opacity:1 }}>
+        <div className="panel-head">
+          <div>
+            <div className="kicker">Passing Score: {PASSING_SCORE}%</div>
+            <h2>Final Salesman Exam</h2>
+          </div>
+          {lastAttempt && <div className="progress-pill">{lastAttempt.score ? `Last score: ${lastAttempt.score}%` : label(lastAttempt.status)}</div>}
+        </div>
+        <div className="exam-start">
+          <h3>One Timed Attempt</h3>
+          <p>The exam has {testQuestions.length} difficult sales questions and a {EXAM_DURATION_MINUTES} minute timer. Once you start, study notes and resources lock. If you fail or the timer expires, admin must reinstate the exam before you can retake it.</p>
+          <p>Passing score is {PASSING_SCORE}%. Passing unlocks the dashboard and earns a ${PASSING_BONUS} passing bonus.</p>
+          <button className="btn btn-primary" type="button" disabled={isLocked || lastAttempt?.passed} onClick={startExam}>
+            {lastAttempt?.passed ? 'Exam Passed' : isLocked ? 'Admin Reset Required' : 'Start Timed Exam'}
+          </button>
+        </div>
+      </motion.section>
+    );
   }
 
   return (
-    <motion.form className="panel" initial={{ opacity:0 }} animate={{ opacity:1 }} onSubmit={e => { e.preventDefault(); submitTest(answers); }}>
-      <div className="panel-head">
+    <motion.form className="panel exam-panel" initial={{ opacity:0 }} animate={{ opacity:1 }} onSubmit={e => { e.preventDefault(); submitTest(answers, activeAttempt); }}>
+      <div className="panel-head sticky-exam-head">
         <div>
           <div className="kicker">Passing Score: {PASSING_SCORE}%</div>
           <h2>Final Salesman Exam</h2>
         </div>
-        {lastAttempt && <div className="progress-pill">Last score: {lastAttempt.score}%</div>}
+        <div className={`timer-pill ${remainingMs <= 300000 ? 'danger' : ''}`}>{formatRemaining(remainingMs)}</div>
       </div>
+      <div className="notice show">Study notes and resources are locked during the exam. The timer is live and this attempt locks when time expires.</div>
       <div className="question-list">
         {testQuestions.map((q, index) => (
           <fieldset className="question-card" key={q.id}>
@@ -726,7 +871,8 @@ function CommissionPanel({ commissions }){
   );
 }
 
-function Resources(){
+function Resources({ completed, markSection, locked }){
+  const completeCount = resourceTasks.filter(resource => completed.includes(resource.id)).length;
   return (
     <motion.section className="panel" initial={{ opacity:0 }} animate={{ opacity:1 }}>
       <div className="panel-head">
@@ -734,15 +880,24 @@ function Resources(){
           <div className="kicker">Built-In Materials</div>
           <h2>Sales Resource Hub</h2>
         </div>
+        <div className="progress-pill">{completeCount}/{resourceTasks.length} complete</div>
       </div>
+      {locked && <div className="notice show">Resources are locked because the exam attempt has started.</div>}
       <div className="resource-grid">
-        {resourceFiles.map(([title, href]) => (
-          <a className="resource-card" href={href} target="_blank" rel="noreferrer" key={href}>
-            <span>PDF</span>
-            <h3>{title}</h3>
+        {resourceTasks.map(resource => {
+          const done = completed.includes(resource.id);
+          return (
+          <article className={`resource-card ${done ? 'done' : ''}`} key={resource.id}>
+            <span>{done ? 'Complete' : 'Required PDF'}</span>
+            <h3>{resource.title}</h3>
             <p>Open the official RE IMAGE training material.</p>
-          </a>
-        ))}
+            <div className="action-row">
+              <a className="btn btn-secondary" href={resource.href} target="_blank" rel="noreferrer">Open PDF</a>
+              <button className="btn btn-primary" type="button" disabled={done || locked} onClick={() => markSection(resource.id)}>{done ? 'Completed' : 'Mark Complete'}</button>
+            </div>
+          </article>
+          );
+        })}
       </div>
       <div className="script-grid">
         <article className="script-card"><h3>30 Second Explanation</h3><p>RE IMAGE helps local businesses modernize their online presence and operations with websites, portals, automations, QR systems, invoice flows, and cleaner digital workflows.</p></article>
