@@ -590,7 +590,7 @@ function StatusView({ application, status }){
 }
 
 function Info({ label, value }){
-  return <div className="info-box"><span>{label}</span><strong>{value || '—'}</strong></div>;
+  return <div className="info-box"><span>{label}</span><strong>{value || '-'}</strong></div>;
 }
 
 function Onboarding({ completed, markSection, locked }){
@@ -762,7 +762,7 @@ function LeadPanel({ leads, reload, profile }){
         <div className="lead-detail">
           <h3>{selectedLead.business_name}</h3>
           <p className="muted">{selectedLead.contact_name} • {selectedLead.phone} • {selectedLead.email}</p>
-          <p className="muted">Estimated value: {money(selectedLead.estimated_value)} • Industry: {selectedLead.industry || '—'}</p>
+          <p className="muted">Estimated value: {money(selectedLead.estimated_value)} • Industry: {selectedLead.industry || '-'}</p>
           <textarea className="input" value={noteText} onChange={e => setNoteText(e.target.value)} placeholder="Add a timestamped note for admin..." />
           <button className="btn btn-primary" onClick={addNote}>Add Note</button>
         </div>
