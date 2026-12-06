@@ -14,32 +14,32 @@ export const onboardingSections = [
   {
     id: 'company-foundation',
     title: 'Company Foundation',
-    body: 'RE IMAGE was founded by Rahjay Lugg. Ahmad Faraj is the technical director. The first client was John from Car Craf. RE IMAGE is most prominent in Hartford and focuses on helping local and remote businesses become more efficient, more marketable, and better positioned to acquire customers.'
+    body: 'Reimage was founded by Rahjay Lugg. Ahmad Faraj is the technical director. The first client was John from Car Craf. Reimage is most prominent in Hartford and focuses on helping local and remote businesses become more efficient, more marketable, and better positioned to acquire customers.'
   },
   {
     id: 'mission-and-positioning',
     title: 'Mission And Positioning',
-    body: 'The goal of RE IMAGE is to assist clients in becoming more efficient and marketable so they can acquire more customers. Sales representatives should explain RE IMAGE as a practical business systems partner, not just a marketing agency or a website vendor.'
+    body: 'The goal of Reimage is to assist clients in becoming more efficient and marketable so they can acquire more customers. Sales representatives should explain Reimage as a practical business systems partner, not just a marketing agency or a website vendor.'
   },
   {
     id: 'technical-services',
     title: 'Technical Services',
-    body: 'RE IMAGE technical services include Python desktop software, websites and portals, inventory tracking, admin portals, client portals, AI automation, QR systems, invoice systems, booking workflows, and custom business software. The sale starts by diagnosing the client workflow problem.'
+    body: 'Reimage technical services include Python desktop software, websites and portals, inventory tracking, admin portals, client portals, AI automation, QR systems, invoice systems, booking workflows, and custom business software. The sale starts by diagnosing the client workflow problem.'
   },
   {
     id: 'marketing-services',
     title: 'Marketing Services',
-    body: 'RE IMAGE marketing services include social media management, networking with other businesses, video and photo shoots, and Google Ads campaign setup. Marketing should be sold as part of a system that improves attention, trust, follow-up, and conversion.'
+    body: 'Reimage marketing services include social media management, networking with other businesses, video and photo shoots, and Google Ads campaign setup. Marketing should be sold as part of a system that improves attention, trust, follow-up, and conversion.'
   },
   {
     id: 'websites-and-proof',
     title: 'Websites And Proof',
-    body: 'If a client asks to see our work, send them to the Our Work page on the RE IMAGE website. The Our Work page is the proof resource for websites, portals, dashboards, SEO, booking systems, payment flows, and client/admin systems.'
+    body: 'If a client asks to see our work, send them to the Our Work page on the Reimage website. The Our Work page is the proof resource for websites, portals, dashboards, SEO, booking systems, payment flows, and client/admin systems.'
   },
   {
     id: 'admin-portals',
     title: 'Why We Build Admin Portals',
-    body: 'RE IMAGE sells and builds admin portals so clients can track orders, customers, revenue, inventory, project status, requests, leads, invoices, and internal work. Admin portals reduce confusion and make the business easier to manage.'
+    body: 'Reimage sells and builds admin portals so clients can track orders, customers, revenue, inventory, project status, requests, leads, invoices, and internal work. Admin portals reduce confusion and make the business easier to manage.'
   },
   {
     id: 'client-portals',
@@ -49,7 +49,7 @@ export const onboardingSections = [
   {
     id: 'qr-systems',
     title: 'QR Systems',
-    body: 'RE IMAGE generates QR codes ourselves. Sales representatives must collect the destination URL, purpose, preferred label, due date, and notes. Never tell a client that QR codes come from a third-party vendor.'
+    body: 'Reimage generates QR codes ourselves. Sales representatives must collect the destination URL, purpose, preferred label, due date, and notes. Never tell a client that QR codes come from a third-party vendor.'
   },
   {
     id: 'automation-and-ai',
@@ -59,7 +59,7 @@ export const onboardingSections = [
   {
     id: 'funding-and-growth-packages',
     title: 'Funding And Growth Packages',
-    body: 'RE IMAGE offers growth systems that can include websites, weekly content, AI receptionist support, automation, business funding guidance, and ongoing optimization. Sell the business outcome first: better trust, cleaner operations, stronger follow-up, and more customer acquisition.'
+    body: 'Reimage offers growth systems that can include websites, weekly content, AI receptionist support, automation, business funding guidance, and ongoing optimization. Sell the business outcome first: better trust, cleaner operations, stronger follow-up, and more customer acquisition.'
   },
   {
     id: 'invoice-and-booking',
@@ -101,7 +101,7 @@ export const resourceTasks = resourceFiles.map(([title, href]) => ({
   id: `resource-${href.replace(/[^a-z0-9]/gi, '-').replace(/^-+|-+$/g, '').toLowerCase()}`,
   title,
   href,
-  body: 'Open and review this official RE IMAGE training resource before starting the exam.'
+  body: 'Open and review this official Reimage training resource before starting the exam.'
 }));
 
 export const requiredStudyItems = [
@@ -112,61 +112,61 @@ export const requiredStudyItems = [
 export const testQuestions = [
   {
     id: 'q1',
-    question: 'A prospect asks who founded RE IMAGE. What should you answer?',
+    question: 'A prospect asks who founded Reimage. What should you answer?',
     options: ['Rahjay Lugg', 'Ahmad Faraj', 'John from Car Craf', 'John from Rent Me CT'],
     answer: 'Rahjay Lugg'
   },
   {
     id: 'q2',
-    question: 'Who is the technical director of RE IMAGE?',
+    question: 'Who is the technical director of Reimage?',
     options: ['Ahmad Faraj', 'Rahjay Lugg', 'John from Car Craf', 'John from Rent Me CT'],
     answer: 'Ahmad Faraj'
   },
   {
     id: 'q3',
-    question: 'Who was RE IMAGE first client?',
+    question: 'Who was Reimage first client?',
     options: ['John from Car Craf', 'John from Rent Me CT', 'John from Car Craft', 'John from CT Auto Works'],
     answer: 'John from Car Craf'
   },
   {
     id: 'q4',
-    question: 'Which city is RE IMAGE most prominent in?',
+    question: 'Which city is Reimage most prominent in?',
     options: ['Hartford', 'Manchester', 'Farmington', 'New Britain'],
     answer: 'Hartford'
   },
   {
     id: 'q5',
-    question: 'What is the clearest goal of RE IMAGE?',
+    question: 'What is the clearest goal of Reimage?',
     options: ['To help clients become more efficient and marketable so they can acquire more customers', 'To make clients look better online without changing operations', 'To focus mainly on content so clients get more attention', 'To build software first and let marketing come later'],
     answer: 'To help clients become more efficient and marketable so they can acquire more customers'
   },
   {
     id: 'q6',
-    question: 'Where does RE IMAGE get QR codes?',
+    question: 'Where does Reimage get QR codes?',
     options: ['We generate them ourselves', 'We create them through the client portal only', 'We order them through a QR vendor after payment', 'We have clients generate them and submit the file'],
     answer: 'We generate them ourselves'
   },
   {
     id: 'q7',
-    question: 'Which list best describes RE IMAGE technical services?',
+    question: 'Which list best describes Reimage technical services?',
     options: ['Python desktop software, websites and portals, inventory tracking, admin portals, and AI automation', 'Websites, social media posts, Google Ads, flyers, and brand photos', 'Client portals, payroll setup, taxes, bookkeeping, and bank accounts', 'Inventory tracking, logo design, business cards, email signatures, and flyers'],
     answer: 'Python desktop software, websites and portals, inventory tracking, admin portals, and AI automation'
   },
   {
     id: 'q8',
-    question: 'Which list best describes RE IMAGE marketing services?',
+    question: 'Which list best describes Reimage marketing services?',
     options: ['Social media management, networking, video/photo shoots, and Google Ads campaign setup', 'Website hosting, admin dashboards, QR systems, and inventory tracking', 'Logo refreshes, business cards, flyers, and email signatures only', 'Cold calls, door knocking, direct mail, and sponsorship packages'],
     answer: 'Social media management, networking, video/photo shoots, and Google Ads campaign setup'
   },
   {
     id: 'q9',
-    question: 'A prospect asks to see RE IMAGE work before booking a call. What should you do?',
+    question: 'A prospect asks to see Reimage work before booking a call. What should you do?',
     options: ['Send them to the Our Work page on the website', 'Send them to the Careers page so they can see the sales process', 'Send screenshots from the salesman dashboard', 'Tell them admin will describe the work later without proof'],
     answer: 'Send them to the Our Work page on the website'
   },
   {
     id: 'q10',
-    question: 'Why does RE IMAGE build admin portals for clients?',
+    question: 'Why does Reimage build admin portals for clients?',
     options: ['So they can track orders, customers, revenue, inventory, and operations', 'So they can replace their public website with a private login', 'So salesmen can review all client revenue and commissions', 'So customers can edit the business inventory themselves'],
     answer: 'So they can track orders, customers, revenue, inventory, and operations'
   },
@@ -184,7 +184,7 @@ export const testQuestions = [
   },
   {
     id: 'q13',
-    question: 'A restaurant misses calls during rush hours. Which RE IMAGE service should you discuss first?',
+    question: 'A restaurant misses calls during rush hours. Which Reimage service should you discuss first?',
     options: ['AI receptionist or automated intake workflow', 'Google Ads campaign setup before fixing call capture', 'Inventory tracking dashboard for kitchen supplies', 'A photo/video shoot for stronger social content'],
     answer: 'AI receptionist or automated intake workflow'
   },
@@ -256,7 +256,7 @@ export const testQuestions = [
   },
   {
     id: 'q25',
-    question: 'A client asks whether RE IMAGE can guarantee a specific amount of revenue. What should you say?',
+    question: 'A client asks whether Reimage can guarantee a specific amount of revenue. What should you say?',
     options: ['No guaranteed results; we build systems that improve presence, efficiency, lead capture, and follow-up', 'We can guarantee revenue only if they buy the full-scale system', 'We can guarantee lead volume, but not closed customers', 'We can guarantee results if they also run Google Ads'],
     answer: 'No guaranteed results; we build systems that improve presence, efficiency, lead capture, and follow-up'
   },
@@ -275,8 +275,8 @@ export const testQuestions = [
   {
     id: 'q28',
     question: 'Why should salesmen avoid pressure tactics?',
-    options: ['RE IMAGE protects trust by clarifying, educating, and moving to honest next commitments', 'RE IMAGE closes faster by pushing urgency before scope is confirmed', 'RE IMAGE lets each salesman decide discounts to keep momentum', 'RE IMAGE avoids objections by moving every lead straight to admin'],
-    answer: 'RE IMAGE protects trust by clarifying, educating, and moving to honest next commitments'
+    options: ['Reimage protects trust by clarifying, educating, and moving to honest next commitments', 'Reimage closes faster by pushing urgency before scope is confirmed', 'Reimage lets each salesman decide discounts to keep momentum', 'Reimage avoids objections by moving every lead straight to admin'],
+    answer: 'Reimage protects trust by clarifying, educating, and moving to honest next commitments'
   },
   {
     id: 'q29',
@@ -298,14 +298,14 @@ export const testQuestions = [
   },
   {
     id: 'q32',
-    question: 'Which phrase best positions RE IMAGE?',
+    question: 'Which phrase best positions Reimage?',
     options: ['A business systems studio that combines websites, portals, automations, marketing, and operational workflows', 'A marketing agency focused mainly on social media, ads, and brand visibility', 'A software shop focused mainly on portals, dashboards, and internal tools', 'A web design studio focused mainly on modern websites and SEO'],
     answer: 'A business systems studio that combines websites, portals, automations, marketing, and operational workflows'
   },
   {
     id: 'q33',
     question: 'A client asks for a cheaper competitor comparison. What should you focus on?',
-    options: ['Scope, workflow value, proof, ongoing support, and what problem each option actually solves', 'The competitor price, their website design, and whether they include Google Ads', 'How fast RE IMAGE can deliver compared with the cheaper vendor', 'Whether the competitor offers social content, websites, and automation together'],
+    options: ['Scope, workflow value, proof, ongoing support, and what problem each option actually solves', 'The competitor price, their website design, and whether they include Google Ads', 'How fast Reimage can deliver compared with the cheaper vendor', 'Whether the competitor offers social content, websites, and automation together'],
     answer: 'Scope, workflow value, proof, ongoing support, and what problem each option actually solves'
   },
   {
@@ -316,7 +316,7 @@ export const testQuestions = [
   },
   {
     id: 'q35',
-    question: 'A lead says, "We are too busy to set up anything new." What response fits RE IMAGE sales?',
+    question: 'A lead says, "We are too busy to set up anything new." What response fits Reimage sales?',
     options: ['Explain that the right system is built to reduce repetitive work, then propose a simple first step', 'Recommend waiting until business slows down so implementation feels easier', 'Shift them to social media because operations are too busy to discuss', 'Promise the setup will not need any client input or decisions'],
     answer: 'Explain that the right system is built to reduce repetitive work, then propose a simple first step'
   },
@@ -340,7 +340,7 @@ export const testQuestions = [
   },
   {
     id: 'q39',
-    question: 'Which prospect is the strongest fit for RE IMAGE?',
+    question: 'Which prospect is the strongest fit for Reimage?',
     options: ['A business losing leads, managing work manually, needing proof, follow-up, or cleaner systems', 'A business with strong systems that only wants a one-time logo touchup', 'A business with no follow-up issue but wants to compare cheap website prices', 'A business interested only in free advice with no plan to change process'],
     answer: 'A business losing leads, managing work manually, needing proof, follow-up, or cleaner systems'
   },
@@ -359,14 +359,14 @@ export const testQuestions = [
   {
     id: 'q42',
     question: 'A prospect wants both marketing and operations help. Which framing is best?',
-    options: ['RE IMAGE can improve marketability while also building systems that capture, manage, and follow up with customers', 'RE IMAGE should start with marketing first because operations can wait until leads increase', 'RE IMAGE should start with operations first because marketability depends on internal tools', 'RE IMAGE should split marketing and systems into separate conversations with no overlap'],
-    answer: 'RE IMAGE can improve marketability while also building systems that capture, manage, and follow up with customers'
+    options: ['Reimage can improve marketability while also building systems that capture, manage, and follow up with customers', 'Reimage should start with marketing first because operations can wait until leads increase', 'Reimage should start with operations first because marketability depends on internal tools', 'Reimage should split marketing and systems into separate conversations with no overlap'],
+    answer: 'Reimage can improve marketability while also building systems that capture, manage, and follow up with customers'
   },
   {
     id: 'q43',
     question: 'Which statement about Google Ads is safest and most accurate?',
-    options: ['RE IMAGE can set up campaigns, but ad performance should never be guaranteed by a salesman', 'RE IMAGE can set up campaigns and estimate exact lead costs before discovery', 'RE IMAGE can guarantee ad traffic if the website and follow-up are strong', 'RE IMAGE should sell Google Ads before discussing lead capture or website quality'],
-    answer: 'RE IMAGE can set up campaigns, but ad performance should never be guaranteed by a salesman'
+    options: ['Reimage can set up campaigns, but ad performance should never be guaranteed by a salesman', 'Reimage can set up campaigns and estimate exact lead costs before discovery', 'Reimage can guarantee ad traffic if the website and follow-up are strong', 'Reimage should sell Google Ads before discussing lead capture or website quality'],
+    answer: 'Reimage can set up campaigns, but ad performance should never be guaranteed by a salesman'
   },
   {
     id: 'q44',
@@ -400,7 +400,7 @@ export const testQuestions = [
   },
   {
     id: 'q49',
-    question: 'Which action best protects RE IMAGE brand quality?',
+    question: 'Which action best protects Reimage brand quality?',
     options: ['Be clear, document details, avoid false promises, and get admin approval for custom commitments', 'Keep momentum by giving rough answers and letting admin clean up the details', 'Use confident language even before admin confirms price, scope, or timeline', 'Focus on closing first, then document objections after the client agrees'],
     answer: 'Be clear, document details, avoid false promises, and get admin approval for custom commitments'
   },

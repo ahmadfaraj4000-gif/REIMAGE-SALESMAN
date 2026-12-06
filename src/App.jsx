@@ -68,7 +68,7 @@ function Notice({ title, text }){
   return (
     <main className="auth-wrap">
       <motion.section className="auth-card" initial={{ opacity:0, y:18 }} animate={{ opacity:1, y:0 }}>
-        <img src="/logo.png" className="auth-logo" alt="RE IMAGE logo" />
+        <img src="/logo.png" className="auth-logo" alt="Reimage logo" />
         <div className="kicker">Salesman Portal</div>
         <h1>{title}</h1>
         <p className="muted">{text}</p>
@@ -114,7 +114,7 @@ function Auth(){
   return (
     <main className="auth-wrap">
       <motion.form className="auth-card" onSubmit={submit} initial={{ opacity:0, y:22 }} animate={{ opacity:1, y:0 }}>
-        <img src="/logo.png" className="auth-logo" alt="RE IMAGE logo" />
+        <img src="/logo.png" className="auth-logo" alt="Reimage logo" />
         <div className="kicker">Salesman Portal</div>
         <h1>{mode === 'login' ? 'Sales Login' : 'Create Sales Account'}</h1>
         <p className="muted">Apply, track approval, complete onboarding, pass the exam, and unlock your dashboard.</p>
@@ -442,7 +442,7 @@ function Portal({ session }){
     <div className="portal-shell">
       <header className="topbar">
         <div className="brand">
-          <img src="/logo.png" alt="RE IMAGE logo" />
+          <img src="/logo.png" alt="Reimage logo" />
           <span>Salesman Portal</span>
         </div>
         <div className="top-actions">
@@ -487,7 +487,7 @@ function ApplicationForm({ session, submitApplication, notice, signOut }){
     <main className="auth-wrap">
       <motion.form className="application-card" onSubmit={e => { e.preventDefault(); submitApplication(form); }} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }}>
         <div className="form-head">
-          <img src="/logo.png" className="auth-logo" alt="RE IMAGE logo" />
+          <img src="/logo.png" className="auth-logo" alt="Reimage logo" />
           <div>
             <div className="kicker">Sales Application</div>
             <h1>Apply To Join The Sales Team</h1>
@@ -509,7 +509,7 @@ function ApplicationForm({ session, submitApplication, notice, signOut }){
           <Field label="Referral source" value={form.referral_source} onChange={v => update('referral_source', v)} required />
         </div>
         <Field textarea label="Sales experience" value={form.sales_experience} onChange={v => update('sales_experience', v)} required />
-        <Field textarea label="Why do you want to sell for RE IMAGE?" value={form.why_join} onChange={v => update('why_join', v)} required />
+        <Field textarea label="Why do you want to sell for Reimage?" value={form.why_join} onChange={v => update('why_join', v)} required />
         <Field textarea label="What industries do you know best?" value={form.industries} onChange={v => update('industries', v)} required />
         <div className="action-row">
           <button className="btn btn-primary" type="submit">Submit Application</button>
@@ -890,7 +890,7 @@ function Resources({ completed, markSection, locked }){
           <article className={`resource-card ${done ? 'done' : ''}`} key={resource.id}>
             <span>{done ? 'Complete' : 'Required PDF'}</span>
             <h3>{resource.title}</h3>
-            <p>Open the official RE IMAGE training material.</p>
+            <p>Open the official Reimage training material.</p>
             <div className="action-row">
               <a className="btn btn-secondary" href={resource.href} target="_blank" rel="noreferrer">Open PDF</a>
               <button className="btn btn-primary" type="button" disabled={done || locked} onClick={() => markSection(resource.id)}>{done ? 'Completed' : 'Mark Complete'}</button>
@@ -900,7 +900,7 @@ function Resources({ completed, markSection, locked }){
         })}
       </div>
       <div className="script-grid">
-        <article className="script-card"><h3>30 Second Explanation</h3><p>RE IMAGE helps local businesses modernize their online presence and operations with websites, portals, automations, QR systems, invoice flows, and cleaner digital workflows.</p></article>
+        <article className="script-card"><h3>30 Second Explanation</h3><p>Reimage helps local businesses modernize their online presence and operations with websites, portals, automations, QR systems, invoice flows, and cleaner digital workflows.</p></article>
         <article className="script-card"><h3>Core Offer</h3><p>We help owners get customers, manage customers, and reduce repetitive work so the business looks sharper and runs cleaner.</p></article>
         <article className="script-card"><h3>Objection Frame</h3><p>The real question is whether the current system is costing time, leads, trust, or follow-up. If it is, we can map the first fix.</p></article>
       </div>
